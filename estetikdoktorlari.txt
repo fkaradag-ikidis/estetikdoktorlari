@@ -1,0 +1,945 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#7c3aed">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Estetik Portal">
+    <meta name="mobile-web-app-capable" content="yes">
+
+    <title>Atlas Estetica</title>
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3774/3774299.png">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+        .glass-effect { background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+        .hero-gradient { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .card-hover { transition: all 0.2s ease; }
+        .card-hover:active { transform: scale(0.98); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @media (max-width: 768px) { .mobile-safe-area { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); } }
+    </style>
+<base target="_blank">
+</head>
+<body class="bg-gray-50">
+
+    <!-- Install Prompt -->
+    <div id="installPrompt" class="fixed bottom-24 left-4 right-4 bg-white rounded-2xl shadow-2xl p-4 z-50 hidden transform transition-all border border-purple-100">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-download text-purple-600 text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-gray-800">Uygulamayı Yükle</h3>
+                    <p class="text-sm text-gray-500">Ana ekrana ekleyin</p>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="dismissInstall()" class="px-3 py-2 text-gray-500 text-sm">Kapat</button>
+                <button onclick="installApp()" class="px-4 py-2 bg-purple-600 text-white rounded-lg font-medium text-sm">Ekle</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Header -->
+    <nav class="glass-effect fixed w-full z-40 border-b border-gray-200 mobile-safe-area">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-14 items-center">
+                <div class="flex items-center gap-2" onclick="showPage('home')">
+                    <i class="fas fa-user-md text-purple-600 text-2xl"></i>
+                    <span class="font-bold text-lg text-gray-800">Estetik Portal</span>
+                </div>
+                <button onclick="openLoginModal()" class="text-gray-600 p-2">
+                    <i class="fas fa-user text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div id="app" class="pt-14 pb-20 min-h-screen">
+
+        <!-- HOME PAGE -->
+        <div id="page-home" class="page">
+            <div class="hero-gradient text-white py-12 px-4">
+                <div class="max-w-7xl mx-auto text-center">
+                    <h1 class="text-3xl font-bold mb-2">Atlas Estetica</h1>
+                    <p class="text-sm opacity-90 mb-6">Medikal Estetik Uzmanları</p>
+
+                    <div class="bg-white rounded-2xl p-3 shadow-lg">
+                        <div class="flex items-center px-3 py-2 border-b border-gray-100">
+                            <i class="fas fa-search text-gray-400 mr-3"></i>
+                            <input type="text" id="searchInput" placeholder="Doktor veya klinik ara..." class="flex-1 outline-none text-gray-800 text-sm" onkeyup="filterDoctors()">
+                        </div>
+                        <div class="flex gap-2 p-2 overflow-x-auto no-scrollbar">
+                            <button onclick="filterByCity('')" class="city-chip bg-purple-100 text-purple-700 px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap">Tümü</button>
+                            <button onclick="filterByCity('İstanbul')" class="city-chip bg-gray-100 text-gray-600 px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap">İstanbul</button>
+                            <button onclick="filterByCity('Ankara')" class="city-chip bg-gray-100 text-gray-600 px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap">Ankara</button>
+                            <button onclick="filterByCity('İzmir')" class="city-chip bg-gray-100 text-gray-600 px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap">İzmir</button>
+                            <button onclick="filterByCity('Antalya')" class="city-chip bg-gray-100 text-gray-600 px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap">Antalya</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 py-6">
+                <div id="doctorsGrid" class="space-y-4"></div>
+            </div>
+        </div>
+
+        <!-- ADMIN DASHBOARD -->
+        <div id="page-admin" class="page hidden">
+            <div class="bg-gray-100 min-h-screen pb-24">
+                <div class="max-w-7xl mx-auto px-4 py-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-800">Admin Paneli</h1>
+                            <p class="text-gray-600 text-sm">Yönetim</p>
+                        </div>
+                        <button onclick="logout()" class="text-red-600 p-2">
+                            <i class="fas fa-sign-out-alt text-xl"></i>
+                        </button>
+                    </div>
+
+                    <!-- Admin Password Change Card -->
+                    <div class="bg-white rounded-xl shadow-lg p-6 mb-6 border-l-4 border-purple-600">
+                        <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-lock text-purple-600 mr-2"></i>
+                            Admin Şifre Değiştir
+                        </h2>
+                        <form onsubmit="changeAdminPassword(event)" class="space-y-3">
+                            <input type="password" name="currentPassword" placeholder="Mevcut şifre" required class="w-full px-4 py-3 border rounded-xl outline-none text-sm">
+                            <input type="password" name="newPassword" placeholder="Yeni şifre" required class="w-full px-4 py-3 border rounded-xl outline-none text-sm">
+                            <input type="password" name="confirmPassword" placeholder="Yeni şifre (tekrar)" required class="w-full px-4 py-3 border rounded-xl outline-none text-sm">
+                            <button type="submit" class="w-full bg-purple-600 text-white py-3 rounded-xl font-medium text-sm active:scale-95 transition">
+                                Şifreyi Güncelle
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 mb-6">
+                        <button onclick="showAddDoctorForm()" class="bg-purple-600 text-white p-4 rounded-xl flex flex-col items-center gap-2 shadow-lg active:scale-95 transition">
+                            <i class="fas fa-plus text-2xl"></i>
+                            <span class="font-medium text-sm">Doktor Ekle</span>
+                        </button>
+                        <button onclick="exportData()" class="bg-green-600 text-white p-4 rounded-xl flex flex-col items-center gap-2 shadow-lg active:scale-95 transition">
+                            <i class="fas fa-download text-2xl"></i>
+                            <span class="font-medium text-sm">Yedekle</span>
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow overflow-hidden">
+                        <div class="p-4 border-b border-gray-200 bg-gray-50">
+                            <h2 class="font-bold text-gray-800 text-sm">Doktor Listesi</h2>
+                        </div>
+                        <div id="adminDoctorsList" class="divide-y divide-gray-200"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DOCTOR DASHBOARD -->
+        <div id="page-doctor" class="page hidden">
+            <div class="bg-gray-100 min-h-screen pb-24">
+                <div class="max-w-4xl mx-auto px-4 py-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-800">Profilim</h1>
+                            <p class="text-gray-600 text-sm">Bilgilerinizi güncelleyin</p>
+                        </div>
+                        <button onclick="logout()" class="text-red-600 p-2">
+                            <i class="fas fa-sign-out-alt text-xl"></i>
+                        </button>
+                    </div>
+
+                    <!-- Doctor Password Change Card -->
+                    <div class="bg-white rounded-xl shadow-lg p-6 mb-6 border-l-4 border-blue-600">
+                        <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-key text-blue-600 mr-2"></i>
+                            Şifre Değiştir
+                        </h2>
+                        <form onsubmit="changeDoctorPassword(event)" class="space-y-3">
+                            <input type="password" name="currentPassword" placeholder="Mevcut şifre" required class="w-full px-4 py-3 border rounded-xl outline-none text-sm">
+                            <input type="password" name="newPassword" placeholder="Yeni şifre" required class="w-full px-4 py-3 border rounded-xl outline-none text-sm">
+                            <input type="password" name="confirmPassword" placeholder="Yeni şifre (tekrar)" required class="w-full px-4 py-3 border rounded-xl outline-none text-sm">
+                            <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-xl font-medium text-sm active:scale-95 transition">
+                                Şifreyi Güncelle
+                            </button>
+                        </form>
+                    </div>
+
+                    <div id="doctorProfileForm" class="bg-white rounded-xl shadow-lg p-6"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- USER DASHBOARD (NEW) -->
+        <div id="page-user" class="page hidden">
+            <div class="bg-gray-100 min-h-screen pb-24">
+                <div class="max-w-4xl mx-auto px-4 py-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-800">Hesabım</h1>
+                            <p class="text-gray-600 text-sm">Profil bilgileriniz</p>
+                        </div>
+                        <button onclick="logout()" class="text-red-600 p-2">
+                            <i class="fas fa-sign-out-alt text-xl"></i>
+                        </button>
+                    </div>
+
+                    <!-- User Password Change Card -->
+                    <div class="bg-white rounded-xl shadow-lg p-6 mb-6 border-l-4 border-green-600">
+                        <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-shield-alt text-green-600 mr-2"></i>
+                            Şifre Değiştir
+                        </h2>
+                        <form onsubmit="changeUserPassword(event)" class="space-y-3">
+                            <input type="password" name="currentPassword" placeholder="Mevcut şifre" required class="w-full px-4 py-3 border rounded-xl outline-none text-sm">
+                            <input type="password" name="newPassword" placeholder="Yeni şifre" required class="w-full px-4 py-3 border rounded-xl outline-none text-sm">
+                            <input type="password" name="confirmPassword" placeholder="Yeni şifre (tekrar)" required class="w-full px-4 py-3 border rounded-xl outline-none text-sm">
+                            <button type="submit" class="w-full bg-green-600 text-white py-3 rounded-xl font-medium text-sm active:scale-95 transition">
+                                Şifreyi Güncelle
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h2 class="text-lg font-bold text-gray-800 mb-4">Profil Bilgilerim</h2>
+                        <form id="userProfileForm" onsubmit="updateUserProfile(event)" class="space-y-4">
+                            <!-- Form will be filled by JS -->
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-40" style="padding-bottom: env(safe-area-inset-bottom);">
+        <div class="flex justify-around items-center h-16">
+            <button onclick="showPage('home')" class="flex flex-col items-center justify-center w-full h-full text-purple-600">
+                <i class="fas fa-home text-xl mb-1"></i>
+                <span class="text-xs">Ana Sayfa</span>
+            </button>
+            <button onclick="openLoginModal()" class="flex flex-col items-center justify-center w-full h-full text-gray-400">
+                <i class="fas fa-user text-xl mb-1"></i>
+                <span class="text-xs">Giriş</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-md p-6 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeLoginModal()" class="absolute top-4 right-4 text-gray-400 w-8 h-8 flex items-center justify-center">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+
+            <div class="text-center mb-6 mt-2">
+                <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <i class="fas fa-user-md text-purple-600 text-2xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800">Giriş Yap</h2>
+            </div>
+
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <input type="text" name="username" required placeholder="Kullanıcı adı veya email" class="w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-purple-500 outline-none text-base">
+                <input type="password" name="password" required placeholder="Şifre" class="w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-purple-500 outline-none text-base">
+                <button type="submit" class="w-full bg-purple-600 text-white py-3 rounded-xl font-medium text-base active:scale-95 transition">
+                    Giriş Yap
+                </button>
+            </form>
+
+            <div class="mt-6 text-center">
+                <p class="text-gray-600 text-sm">Hesabınız yok mu?</p>
+                <button onclick="openSignupModal()" class="text-purple-600 font-medium mt-1">Hemen Kayıt Olun</button>
+            </div>
+
+            <!-- Hidden dev info - only visible with secret code -->
+            <div id="devInfo" class="hidden mt-6 p-4 bg-gray-50 rounded-xl text-xs">
+                <p class="font-semibold text-gray-700 mb-2">Demo Hesaplar:</p>
+                <div class="space-y-1 text-gray-600 font-mono">
+                    <p>Admin: admin / admin123</p>
+                    <p>Doktor: dr.ahmet / 123456</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup Modal (NEW) -->
+    <div id="signupModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-md p-6 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeSignupModal()" class="absolute top-4 right-4 text-gray-400 w-8 h-8 flex items-center justify-center">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+
+            <div class="text-center mb-6 mt-2">
+                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <i class="fas fa-user-plus text-green-600 text-2xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800">Kayıt Ol</h2>
+                <p class="text-gray-500 text-sm mt-1">Ücretsiz hesap oluşturun</p>
+            </div>
+
+            <form onsubmit="handleSignup(event)" class="space-y-4">
+                <input type="text" name="fullName" required placeholder="Ad Soyad" class="w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-green-500 outline-none text-base">
+                <input type="email" name="email" required placeholder="Email adresi" class="w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-green-500 outline-none text-base">
+                <input type="tel" name="phone" placeholder="Telefon (isteğe bağlı)" class="w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-green-500 outline-none text-base">
+                <input type="text" name="username" required placeholder="Kullanıcı adı" class="w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-green-500 outline-none text-base">
+                <input type="password" name="password" required placeholder="Şifre" minlength="6" class="w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-green-500 outline-none text-base">
+                <input type="password" name="passwordConfirm" required placeholder="Şifre (tekrar)" class="w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-green-500 outline-none text-base">
+                <button type="submit" class="w-full bg-green-600 text-white py-3 rounded-xl font-medium text-base active:scale-95 transition">
+                    Kayıt Ol
+                </button>
+            </form>
+
+            <div class="mt-6 text-center">
+                <p class="text-gray-600 text-sm">Zaten hesabınız var mı?</p>
+                <button onclick="switchToLogin()" class="text-green-600 font-medium mt-1">Giriş Yap</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Doctor Detail Sheet -->
+    <div id="doctorDetailSheet" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+        <div class="absolute inset-x-0 bottom-0 bg-white rounded-t-3xl max-h-[90vh] overflow-y-auto" id="doctorSheetContent" style="transform: translateY(100%); transition: transform 0.3s;">
+            <div class="sticky top-0 bg-white z-10 p-4 border-b flex justify-center">
+                <div class="w-12 h-1 bg-gray-300 rounded-full"></div>
+            </div>
+            <div id="doctorDetailContent" class="p-4 pb-8"></div>
+        </div>
+    </div>
+
+    <!-- Add Doctor Sheet -->
+    <div id="addDoctorSheet" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+        <div class="absolute inset-x-0 bottom-0 bg-white rounded-t-3xl max-h-[90vh] overflow-y-auto">
+            <div class="sticky top-0 bg-white z-10 p-4 border-b flex justify-between items-center">
+                <div class="w-12 h-1 bg-gray-300 rounded-full mx-auto absolute left-1/2 transform -translate-x-1/2 top-2"></div>
+                <h3 class="text-lg font-bold mt-4">Yeni Doktor Ekle</h3>
+                <button onclick="closeAddDoctor()" class="text-gray-400 p-2">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="addDoctorForm" onsubmit="handleAddDoctor(event)" class="p-4 space-y-4">
+                <input type="text" name="name" required placeholder="Ad Soyad *" class="w-full px-4 py-3 border rounded-xl outline-none text-sm">
+                <input type="text" name="clinic" required placeholder="Klinik Adı *" class="w-full px-4 py-3 border rounded-xl outline-none text-sm">
+                <select name="city" required class="w-full px-4 py-3 border rounded-xl outline-none bg-white text-sm">
+                    <option value="">Şehir Seçin *</option>
+                    <option value="İstanbul">İstanbul</option>
+                    <option value="Ankara">Ankara</option>
+                    <option value="İzmir">İzmir</option>
+                    <option value="Antalya">Antalya</option>
+                    <option value="Bursa">Bursa</option>
+                </select>
+                <input type="tel" name="phone" placeholder="Telefon" class="w-full px-4 py-3 border rounded-xl outline-none text-sm">
+                <input type="text" name="specialties" placeholder="Çalışma Alanları (virgülle)" class="w-full px-4 py-3 border rounded-xl outline-none text-sm">
+                <div class="border rounded-xl p-3">
+                    <label class="text-xs text-gray-500 block mb-2">Profil Fotoğrafı</label>
+                    <input type="file" accept="image/*" onchange="previewImage(this, 'mobileAdminPreview')" class="w-full text-sm">
+                    <img id="mobileAdminPreview" class="hidden mt-2 w-full h-32 object-cover rounded-lg">
+                </div>
+                <hr class="my-2">
+                <p class="text-xs text-gray-600 font-medium">Giriş Bilgileri (Opsiyonel)</p>
+                <input type="text" name="username" placeholder="Kullanıcı adı" class="w-full px-4 py-3 border rounded-xl outline-none text-sm">
+                <input type="password" name="password" placeholder="Şifre" class="w-full px-4 py-3 border rounded-xl outline-none text-sm">
+                <button type="submit" class="w-full bg-purple-600 text-white py-3 rounded-xl font-medium text-base active:scale-95 transition">
+                    Doktor Ekle
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').then(() => console.log('SW registered')).catch(() => console.log('SW failed'));
+        }
+
+        // Install Prompt
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            if (!window.matchMedia('(display-mode: standalone)').matches) {
+                setTimeout(() => document.getElementById('installPrompt').classList.remove('hidden'), 3000);
+            }
+        });
+
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(() => {
+                    deferredPrompt = null;
+                    document.getElementById('installPrompt').classList.add('hidden');
+                });
+            }
+        }
+        function dismissInstall() { 
+            document.getElementById('installPrompt').classList.add('hidden'); 
+        }
+
+        // Data Management
+        const STORAGE_KEY = 'estetik_data_v3';
+        const SESSION_KEY = 'estetik_session';
+
+        const initialData = {
+            doctors: [
+                {
+                    id: 1,
+                    name: "Op. Dr. Ahmet Yılmaz",
+                    clinic: "Elite Estetik Kliniği",
+                    city: "İstanbul",
+                    address: "Nişantaşı, Şişli/İstanbul",
+                    phone: "+90 212 123 45 67",
+                    specialties: ["Rinoplasti", "Burun Estetiği", "Yüz Germe"],
+                    image: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&h=400&fit=crop",
+                    description: "20 yıllık deneyimle estetik cerrahi alanında hizmet vermektedir.",
+                    username: "dr.ahmet",
+                    password: "123456"
+                },
+                {
+                    id: 2,
+                    name: "Op. Dr. Ayşe Kaya",
+                    clinic: "Güzellik Merkezi",
+                    city: "Ankara",
+                    address: "Çankaya, Ankara",
+                    phone: "+90 312 987 65 43",
+                    specialties: ["Liposuction", "Karın Germe", "Vücut Şekillendirme"],
+                    image: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=400&h=400&fit=crop",
+                    description: "Vücut estetiği alanında 15 yıllık tecrübe.",
+                    username: "",
+                    password: ""
+                }
+            ],
+            admin: { username: "admin", password: "admin123" },
+            users: [] // NEW: Regular users
+        };
+
+        function init() {
+            if (!localStorage.getItem(STORAGE_KEY)) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(initialData));
+            }
+        }
+
+        function getData() { return JSON.parse(localStorage.getItem(STORAGE_KEY)); }
+        function saveData(data) { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+        function getSession() { return JSON.parse(sessionStorage.getItem(SESSION_KEY)); }
+        function setSession(s) { sessionStorage.setItem(SESSION_KEY, JSON.stringify(s)); }
+        function clearSession() { sessionStorage.removeItem(SESSION_KEY); }
+
+        let currentCity = '';
+        let tempImage = null;
+
+        // Page Navigation
+        function showPage(p) {
+            document.querySelectorAll('.page').forEach(x => x.classList.add('hidden'));
+            document.getElementById('page-' + p).classList.remove('hidden');
+            window.scrollTo(0, 0);
+            if (p === 'home') renderDoctors();
+            if (p === 'admin') { checkAdmin(); renderAdmin(); }
+            if (p === 'doctor') { checkDoctor(); renderProfile(); }
+            if (p === 'user') { checkUser(); renderUserProfile(); }
+        }
+
+        // Filters
+        function filterByCity(c) {
+            currentCity = c;
+            document.querySelectorAll('.city-chip').forEach(btn => {
+                if ((c === '' && btn.textContent === 'Tümü') || btn.textContent === c) {
+                    btn.className = 'city-chip bg-purple-100 text-purple-700 px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap';
+                } else {
+                    btn.className = 'city-chip bg-gray-100 text-gray-600 px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap';
+                }
+            });
+            renderDoctors();
+        }
+
+        // Render Doctors
+        function renderDoctors() {
+            const data = getData();
+            const term = document.getElementById('searchInput')?.value?.toLowerCase() || '';
+            let filtered = data.doctors;
+            if (term) filtered = filtered.filter(d => d.name.toLowerCase().includes(term) || d.clinic.toLowerCase().includes(term));
+            if (currentCity) filtered = filtered.filter(d => d.city === currentCity);
+
+            const grid = document.getElementById('doctorsGrid');
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div class="text-center py-12"><i class="fas fa-search text-gray-300 text-5xl mb-4"></i><p class="text-gray-500">Sonuç bulunamadı</p></div>';
+                return;
+            }
+
+            grid.innerHTML = filtered.map(d => `
+                <div class="bg-white rounded-xl shadow p-4 flex gap-4 card-hover" onclick="showDoctor(${d.id})">
+                    <img src="${d.image || 'https://via.placeholder.com/150'}" class="w-20 h-20 rounded-lg object-cover flex-shrink-0">
+                    <div class="flex-1 min-w-0">
+                        <h3 class="font-bold text-gray-800 truncate">${d.name}</h3>
+                        <p class="text-purple-600 text-sm">${d.clinic}</p>
+                        <span class="inline-block bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded mt-1">${d.city}</span>
+                        <div class="flex flex-wrap gap-1 mt-2">
+                            ${d.specialties.slice(0, 2).map(s => `<span class="text-xs bg-purple-50 text-purple-700 px-2 py-1 rounded">${s}</span>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterDoctors() { renderDoctors(); }
+
+        function showDoctor(id) {
+            const d = getData().doctors.find(x => x.id === id);
+            if (!d) return;
+            document.getElementById('doctorDetailContent').innerHTML = `
+                <div class="text-center mb-6">
+                    <img src="${d.image || 'https://via.placeholder.com/200'}" class="w-28 h-28 rounded-full object-cover mx-auto mb-4 border-4 border-purple-100">
+                    <h2 class="text-xl font-bold text-gray-800">${d.name}</h2>
+                    <p class="text-purple-600">${d.clinic}</p>
+                    <span class="inline-block bg-gray-100 text-gray-600 px-3 py-1 rounded-full text-xs mt-2">${d.city}</span>
+                </div>
+                ${d.description ? `<div class="mb-6"><h3 class="font-bold text-gray-800 mb-2 text-sm">Hakkında</h3><p class="text-gray-600 text-sm">${d.description}</p></div>` : ''}
+                <div class="mb-6">
+                    <h3 class="font-bold text-gray-800 mb-3 text-sm">Çalışma Alanları</h3>
+                    <div class="flex flex-wrap gap-2">${d.specialties.map(s => `<span class="bg-purple-50 text-purple-700 px-3 py-2 rounded-lg text-xs">${s}</span>`).join('')}</div>
+                </div>
+                <div class="space-y-3 mb-6">
+                    <a href="tel:${d.phone}" class="flex items-center p-3 bg-gray-50 rounded-xl">
+                        <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3"><i class="fas fa-phone text-green-600 text-sm"></i></div>
+                        <div><p class="text-xs text-gray-500">Telefon</p><p class="font-medium text-gray-800 text-sm">${d.phone}</p></div>
+                    </a>
+                    <div class="flex items-center p-3 bg-gray-50 rounded-xl">
+                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3"><i class="fas fa-map-marker-alt text-blue-600 text-sm"></i></div>
+                        <div><p class="text-xs text-gray-500">Adres</p><p class="font-medium text-gray-800 text-xs">${d.address}</p></div>
+                    </div>
+                </div>
+                <a href="tel:${d.phone}" class="block w-full bg-purple-600 text-white text-center py-3 rounded-xl font-bold text-base mb-4 active:scale-95 transition">
+                    <i class="fas fa-phone mr-2"></i>Hemen Ara
+                </a>
+            `;
+            const sheet = document.getElementById('doctorDetailSheet');
+            sheet.classList.remove('hidden');
+            setTimeout(() => document.getElementById('doctorSheetContent').style.transform = 'translateY(0)', 10);
+        }
+
+        function closeDoctorDetail() {
+            document.getElementById('doctorSheetContent').style.transform = 'translateY(100%)';
+            setTimeout(() => document.getElementById('doctorDetailSheet').classList.add('hidden'), 300);
+        }
+
+        // Auth Modals
+        function openLoginModal() { 
+            document.getElementById('loginModal').classList.remove('hidden'); 
+            document.getElementById('signupModal').classList.add('hidden');
+        }
+        function closeLoginModal() { document.getElementById('loginModal').classList.add('hidden'); }
+
+        function openSignupModal() { 
+            document.getElementById('signupModal').classList.remove('hidden'); 
+            document.getElementById('loginModal').classList.add('hidden');
+        }
+        function closeSignupModal() { document.getElementById('signupModal').classList.add('hidden'); }
+
+        function switchToLogin() {
+            closeSignupModal();
+            openLoginModal();
+        }
+
+        // Signup Handler (NEW)
+        function handleSignup(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const data = getData();
+
+            const newUser = {
+                id: Date.now(),
+                type: 'user',
+                fullName: fd.get('fullName'),
+                email: fd.get('email'),
+                phone: fd.get('phone'),
+                username: fd.get('username'),
+                password: fd.get('password')
+            };
+
+            // Check if username or email exists
+            if (data.users.find(u => u.username === newUser.username)) {
+                alert('Bu kullanıcı adı zaten kullanılıyor!');
+                return;
+            }
+            if (data.users.find(u => u.email === newUser.email)) {
+                alert('Bu email adresi zaten kayıtlı!');
+                return;
+            }
+
+            if (fd.get('password') !== fd.get('passwordConfirm')) {
+                alert('Şifreler eşleşmiyor!');
+                return;
+            }
+
+            data.users.push(newUser);
+            saveData(data);
+
+            alert('Kayıt başarılı! Şimdi giriş yapabilirsiniz.');
+            switchToLogin();
+        }
+
+        // Login Handler (Updated for users)
+        function handleLogin(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const loginId = fd.get('username'); // Can be username or email
+            const password = fd.get('password');
+            const data = getData();
+
+            // Check Admin
+            if (loginId === data.admin.username && password === data.admin.password) {
+                setSession({ type: 'admin', username: loginId });
+                closeLoginModal(); 
+                showPage('admin'); 
+                return;
+            }
+
+            // Check Doctor
+            const doctor = data.doctors.find(d => d.username === loginId && d.password === password);
+            if (doctor) {
+                setSession({ type: 'doctor', id: doctor.id, username: loginId });
+                closeLoginModal(); 
+                showPage('doctor'); 
+                return;
+            }
+
+            // Check User (NEW)
+            const user = data.users.find(u => (u.username === loginId || u.email === loginId) && u.password === password);
+            if (user) {
+                setSession({ type: 'user', id: user.id, username: user.username });
+                closeLoginModal(); 
+                showPage('user'); 
+                return;
+            }
+
+            alert('Kullanıcı adı/email veya şifre hatalı!');
+        }
+
+        function logout() { clearSession(); showPage('home'); }
+
+        function checkAdmin() { 
+            const s = getSession();
+            if (!s || s.type !== 'admin') showPage('home'); 
+        }
+        function checkDoctor() { 
+            const s = getSession();
+            if (!s || s.type !== 'doctor') showPage('home'); 
+        }
+        function checkUser() { 
+            const s = getSession();
+            if (!s || s.type !== 'user') showPage('home'); 
+        }
+
+        // Admin Password Change (NEW)
+        function changeAdminPassword(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const data = getData();
+
+            if (fd.get('currentPassword') !== data.admin.password) {
+                alert('Mevcut şifre yanlış!');
+                return;
+            }
+            if (fd.get('newPassword') !== fd.get('confirmPassword')) {
+                alert('Yeni şifreler eşleşmiyor!');
+                return;
+            }
+
+            data.admin.password = fd.get('newPassword');
+            saveData(data);
+            e.target.reset();
+            alert('Admin şifresi güncellendi!');
+        }
+
+        // Doctor Password Change (NEW)
+        function changeDoctorPassword(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const session = getSession();
+            const data = getData();
+            const doctor = data.doctors.find(d => d.id === session.id);
+
+            if (!doctor) return;
+
+            if (fd.get('currentPassword') !== doctor.password) {
+                alert('Mevcut şifre yanlış!');
+                return;
+            }
+            if (fd.get('newPassword') !== fd.get('confirmPassword')) {
+                alert('Yeni şifreler eşleşmiyor!');
+                return;
+            }
+
+            doctor.password = fd.get('newPassword');
+            saveData(data);
+            e.target.reset();
+            alert('Şifreniz güncellendi!');
+        }
+
+        // User Password Change (NEW)
+        function changeUserPassword(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const session = getSession();
+            const data = getData();
+            const user = data.users.find(u => u.id === session.id);
+
+            if (!user) return;
+
+            if (fd.get('currentPassword') !== user.password) {
+                alert('Mevcut şifre yanlış!');
+                return;
+            }
+            if (fd.get('newPassword') !== fd.get('confirmPassword')) {
+                alert('Yeni şifreler eşleşmiyor!');
+                return;
+            }
+
+            user.password = fd.get('newPassword');
+            saveData(data);
+            e.target.reset();
+            alert('Şifreniz güncellendi!');
+        }
+
+        // Render Functions
+        function renderAdmin() {
+            const data = getData();
+            document.getElementById('adminDoctorsList').innerHTML = data.doctors.map(d => `
+                <div class="p-4 flex items-center gap-4">
+                    <img src="${d.image || 'https://via.placeholder.com/60'}" class="w-14 h-14 rounded-lg object-cover">
+                    <div class="flex-1 min-w-0">
+                        <h3 class="font-bold text-gray-800 truncate text-sm">${d.name}</h3>
+                        <p class="text-xs text-gray-600">${d.clinic}</p>
+                        <p class="text-xs text-gray-400">${d.city}</p>
+                    </div>
+                    <button onclick="deleteDoctor(${d.id})" class="w-8 h-8 bg-red-100 text-red-600 rounded-full flex items-center justify-center">
+                        <i class="fas fa-trash text-xs"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function renderUserProfile() {
+            const session = getSession();
+            const data = getData();
+            const user = data.users.find(u => u.id === session.id);
+            if (!user) return logout();
+
+            document.getElementById('userProfileForm').innerHTML = `
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">Ad Soyad</label>
+                        <input type="text" name="fullName" value="${user.fullName}" required class="w-full px-4 py-3 border rounded-xl outline-none text-sm bg-gray-50">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">Email</label>
+                        <input type="email" name="email" value="${user.email}" required class="w-full px-4 py-3 border rounded-xl outline-none text-sm bg-gray-50">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">Telefon</label>
+                        <input type="tel" name="phone" value="${user.phone || ''}" class="w-full px-4 py-3 border rounded-xl outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">Kullanıcı Adı</label>
+                        <input type="text" name="username" value="${user.username}" required class="w-full px-4 py-3 border rounded-xl outline-none text-sm bg-gray-50">
+                    </div>
+                    <button type="submit" class="w-full bg-green-600 text-white py-3 rounded-xl font-medium text-sm active:scale-95 transition">
+                        Bilgileri Güncelle
+                    </button>
+                </div>
+            `;
+        }
+
+        function updateUserProfile(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const session = getSession();
+            const data = getData();
+            const idx = data.users.findIndex(u => u.id === session.id);
+
+            // Check if new username or email is taken by another user
+            const existingUser = data.users.find(u => u.id !== session.id && (u.username === fd.get('username') || u.email === fd.get('email')));
+            if (existingUser) {
+                alert('Bu kullanıcı adı veya email başka bir kullanıcı tarafından kullanılıyor!');
+                return;
+            }
+
+            data.users[idx].fullName = fd.get('fullName');
+            data.users[idx].email = fd.get('email');
+            data.users[idx].phone = fd.get('phone');
+            data.users[idx].username = fd.get('username');
+
+            saveData(data);
+            alert('Profil güncellendi!');
+        }
+
+        function renderProfile() {
+            const s = getSession();
+            const data = getData();
+            const d = data.doctors.find(x => x.id === s.id);
+            if (!d) return logout();
+            document.getElementById('doctorProfileForm').innerHTML = `
+                <form onsubmit="updateProfile(event, ${d.id})" class="space-y-4">
+                    <div class="text-center mb-6">
+                        <img src="${d.image}" class="w-24 h-24 rounded-full object-cover mx-auto mb-2 border-4 border-purple-100">
+                        <input type="file" accept="image/*" onchange="previewImage(this, 'docPreview')" class="text-xs">
+                        <img id="docPreview" class="hidden mt-2 w-full h-32 object-cover rounded-xl">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">Ad Soyad *</label>
+                        <input type="text" name="name" value="${d.name}" required class="w-full px-4 py-3 border rounded-xl outline-none text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">Klinik Adı *</label>
+                        <input type="text" name="clinic" value="${d.clinic}" required class="w-full px-4 py-3 border rounded-xl outline-none text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">Şehir *</label>
+                        <select name="city" required class="w-full px-4 py-3 border rounded-xl outline-none bg-white text-sm">
+                            <option value="İstanbul" ${d.city === 'İstanbul' ? 'selected' : ''}>İstanbul</option>
+                            <option value="Ankara" ${d.city === 'Ankara' ? 'selected' : ''}>Ankara</option>
+                            <option value="İzmir" ${d.city === 'İzmir' ? 'selected' : ''}>İzmir</option>
+                            <option value="Antalya" ${d.city === 'Antalya' ? 'selected' : ''}>Antalya</option>
+                            <option value="Bursa" ${d.city === 'Bursa' ? 'selected' : ''}>Bursa</option>
+                            <option value="Diğer" ${d.city === 'Diğer' ? 'selected' : ''}>Diğer</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">Adres</label>
+                        <textarea name="address" rows="2" class="w-full px-4 py-3 border rounded-xl outline-none text-sm">${d.address}</textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">Telefon</label>
+                        <input type="tel" name="phone" value="${d.phone}" class="w-full px-4 py-3 border rounded-xl outline-none text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">Website</label>
+                        <input type="url" name="website" value="${d.website}" placeholder="https://..." class="w-full px-4 py-3 border rounded-xl outline-none text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">Çalışma Alanları (virgülle ayırın)</label>
+                        <input type="text" name="specialties" value="${d.specialties.join(', ')}" placeholder="Rinoplasti, Liposuction..." class="w-full px-4 py-3 border rounded-xl outline-none text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-gray-500 mb-1">Tanıtım Açıklaması</label>
+                        <textarea name="description" rows="4" placeholder="Kendinizi ve uzmanlıklarınızı tanıtın..." class="w-full px-4 py-3 border rounded-xl outline-none text-sm">${d.description}</textarea>
+                    </div>
+
+                    <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-xl font-medium active:scale-95 transition">Değişiklikleri Kaydet</button>
+                </form>
+            `;
+        }
+
+        function updateProfile(e, id) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const data = getData();
+            const idx = data.doctors.findIndex(x => x.id === id);
+            data.doctors[idx] = { ...data.doctors[idx], 
+                name: fd.get('name'), 
+                clinic: fd.get('clinic'), 
+                city: fd.get('city'),
+                address: fd.get('address'),
+                phone: fd.get('phone'),
+                website: fd.get('website'),
+                specialties: fd.get('specialties').split(',').map(s => s.trim()).filter(s => s),
+                description: fd.get('description'),
+                image: tempImage || data.doctors[idx].image
+            };
+            saveData(data);
+            tempImage = null;
+            alert('Profil güncellendi!');
+        }
+
+        // Other functions
+        function showAddDoctorForm() { document.getElementById('addDoctorSheet').classList.remove('hidden'); }
+        function closeAddDoctor() { 
+            document.getElementById('addDoctorSheet').classList.add('hidden'); 
+            document.getElementById('addDoctorForm').reset(); 
+            document.getElementById('mobileAdminPreview').classList.add('hidden'); 
+            tempImage = null; 
+        }
+
+        function previewImage(input, id) {
+            const file = input.files[0];
+            if (file) {
+                const r = new FileReader();
+                r.onload = e => { 
+                    document.getElementById(id).src = e.target.result; 
+                    document.getElementById(id).classList.remove('hidden'); 
+                    tempImage = e.target.result; 
+                };
+                r.readAsDataURL(file);
+            }
+        }
+
+        function handleAddDoctor(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const data = getData();
+            data.doctors.push({
+                id: Date.now(),
+                name: fd.get('name'),
+                clinic: fd.get('clinic'),
+                city: fd.get('city'),
+                address: '',
+                phone: fd.get('phone'),
+                specialties: fd.get('specialties').split(',').map(s => s.trim()).filter(s => s),
+                image: tempImage || 'https://via.placeholder.com/400?text=Doktor',
+                description: '',
+                username: fd.get('username'),
+                password: fd.get('password')
+            });
+            saveData(data);
+            tempImage = null;
+            closeAddDoctor();
+            renderAdmin();
+        }
+
+        function deleteDoctor(id) {
+            if (!confirm('Silinsin mi?')) return;
+            const data = getData();
+            data.doctors = data.doctors.filter(d => d.id !== id);
+            saveData(data);
+            renderAdmin();
+        }
+
+        function exportData() {
+            const blob = new Blob([JSON.stringify(getData(), null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = 'yedek.json'; a.click();
+        }
+
+        // Initialize
+        init();
+        renderDoctors();
+        const s = getSession();
+        if (s) { 
+            if (s.type === 'admin') showPage('admin'); 
+            if (s.type === 'doctor') showPage('doctor'); 
+            if (s.type === 'user') showPage('user'); 
+        }
+    </script>
+</body>
+</html>
